@@ -18,6 +18,10 @@ struct DetailView: View {
         sizeClass == .regular
     }
 
+    private var isPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
     private var contentMaxWidth: CGFloat {
         isRegularWidth ? 900 : .infinity
     }
@@ -121,19 +125,19 @@ struct DetailView: View {
         }
         .sheet(
             isPresented: Binding(
-                get: { showWebView && !isRegularWidth },
+                get: { showWebView && !isPad },
                 set: { showWebView = $0 }
             )
         ) {
             if let url = article.articleURL {
                 ArticleWebSheet(url: url)
-                    .presentationDetents(isRegularWidth ? [.large] : [.medium, .large])
+                    .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
         }
         .fullScreenCover(
             isPresented: Binding(
-                get: { showWebView && isRegularWidth },
+                get: { showWebView && isPad },
                 set: { showWebView = $0 }
             )
         ) {
