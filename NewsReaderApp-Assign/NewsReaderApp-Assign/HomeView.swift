@@ -12,7 +12,6 @@ struct HomeView: View {
     @StateObject private var vm = HomeViewModel()
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    // 2-column grid on iPad, single column on iPhone
     private var columns: [GridItem] {
         let count = sizeClass == .regular ? 2 : 1
         return Array(repeating: GridItem(.flexible(), spacing: 16), count: count)
@@ -41,7 +40,7 @@ struct HomeView: View {
             }
 
             if !vm.articles.isEmpty {
-                articleList
+                mainFeed
                     .transition(.opacity)
             }
         }
@@ -51,27 +50,100 @@ struct HomeView: View {
         .onAppear { vm.load() }
     }
 
-    private var articleList: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(vm.articles) { article in
-                    NavigationLink(value: article) {
-                        NewsCard(article: article)
-                    }
-                    .buttonStyle(.plain)
-                    .onAppear { vm.loadMoreIfNeeded(after: article) }
-                }
+    // MARK: - Feed
 
-                if vm.isLoading {
-                    ProgressView()
-                        .padding(.vertical, 8)
-                        .gridCellColumns(sizeClass == .regular ? 2 : 1)
+    private var mainFeed: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                Section {
+                    if !vm.trendingArticles.isEmpty {
+                        trendingCarousel
+                            .padding(.top, 12)
+                    }
+
+                    Text("Latest")
+                        .font(.title3.bold())
+                        .padding(.horizontal)
+                        .padding(.top, 20)
+                        .padding(.bottom, 4)
+
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        ForEach(vm.articles) { article in
+                            NavigationLink(value: article) {
+                                NewsCard(article: article)
+                            }
+                            .buttonStyle(.plain)
+                            .onAppear { vm.loadMoreIfNeeded(after: article) }
+                        }
+
+                        if vm.isLoading {
+                            ProgressView()
+                                .padding(.vertical, 8)
+                                .gridCellColumns(sizeClass == .regular ? 2 : 1)
+                        }
+                    }
+                    .padding()
+
+                } header: {
+                    categoryFilterStrip
+                        .background(Color(.systemBackground))
                 }
             }
-            .padding()
         }
         .navigationDestination(for: Article.self) { article in
             DetailView(article: article)
+        }
+    }
+
+    // MARK: - Category filter (pinned header)
+
+    private var categoryFilterStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(NewsCategory.allCases) { category in
+                    Button {
+                        vm.selectCategory(category)
+                    } label: {
+                        Label(category.displayName, systemImage: category.systemImage)
+                            .font(.subheadline.weight(vm.selectedCategory == category ? .semibold : .regular))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(vm.selectedCategory == category ? Color.accentColor : Color(.systemGray6))
+                            .foregroundStyle(vm.selectedCategory == category ? .white : .primary)
+                            .clipShape(Capsule())
+                    }
+                    .animation(.easeInOut(duration: 0.15), value: vm.selectedCategory)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+        }
+    }
+
+    // MARK: - Trending carousel
+
+    private var trendingCarousel: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(.orange)
+                Text("Trending")
+                    .font(.title3.bold())
+            }
+            .padding(.horizontal)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(vm.trendingArticles.enumerated()), id: \.element.id) { index, article in
+                        NavigationLink(value: article) {
+                            TrendingCard(article: article, rank: index + 1)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 4)
+            }
         }
     }
 }

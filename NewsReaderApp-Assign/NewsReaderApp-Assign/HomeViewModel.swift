@@ -11,6 +11,8 @@ import Combine
 final class HomeViewModel: ObservableObject {
 
     @Published var articles: [Article] = []
+    @Published var trendingArticles: [Article] = []
+    @Published var selectedCategory: NewsCategory = .general
     @Published var isLoading = false
     @Published var errorMessage: String?
 
@@ -29,7 +31,14 @@ final class HomeViewModel: ObservableObject {
         currentPage = 1
         totalResults = 0
         articles = []
+        trendingArticles = []
         fetchPage()
+    }
+
+    func selectCategory(_ category: NewsCategory) {
+        guard category != selectedCategory else { return }
+        selectedCategory = category
+        load()
     }
 
     func loadMoreIfNeeded(after article: Article) {
@@ -44,7 +53,7 @@ final class HomeViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
-        repository.fetchHeadlines(category: "general", page: currentPage)
+        repository.fetchHeadlines(category: selectedCategory.rawValue, page: currentPage)
             .sink(
                 receiveCompletion: { [weak self] completion in
                     self?.isLoading = false
@@ -55,6 +64,10 @@ final class HomeViewModel: ObservableObject {
                 receiveValue: { [weak self] result in
                     guard let self else { return }
                     totalResults = result.total
+                    // first page top 5 = trending for this category
+                    if currentPage == 1 {
+                        trendingArticles = Array(result.articles.prefix(5))
+                    }
                     articles.append(contentsOf: result.articles)
                 }
             )
