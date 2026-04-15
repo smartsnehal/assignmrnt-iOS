@@ -9,8 +9,8 @@ import Combine
 import Foundation
 
 protocol NewsServiceProtocol {
-    func fetchNews(category: String, page: Int) -> AnyPublisher<(articles: [Article], total: Int), Error>
-    func searchNews(query: String) -> AnyPublisher<[Article], Error>
+    func fetchNews(category: String, page: Int, language: String) -> AnyPublisher<(articles: [Article], total: Int), Error>
+    func searchNews(query: String, language: String) -> AnyPublisher<[Article], Error>
 }
 
 final class NewsService: NewsServiceProtocol {
@@ -22,8 +22,17 @@ final class NewsService: NewsServiceProtocol {
         self.session = session
     }
 
-    func fetchNews(category: String, page: Int) -> AnyPublisher<(articles: [Article], total: Int), Error> {
-        let urlString = "https://newsapi.org/v2/top-headlines?country=us&category=\(category)&page=\(page)&pageSize=\(pageSize)"
+    func fetchNews(category: String, page: Int, language: String) -> AnyPublisher<(articles: [Article], total: Int), Error> {
+        // top-headlines supports country+category for English;
+        // for other languages switch to /everything with a language filter.
+        let urlString: String
+        if language == "en" {
+            urlString = "https://newsapi.org/v2/top-headlines?country=us&category=\(category)&page=\(page)&pageSize=\(pageSize)"
+        } else {
+            let encoded = category.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? category
+            urlString = "https://newsapi.org/v2/everything?q=\(encoded)&language=\(language)&sortBy=publishedAt&page=\(page)&pageSize=\(pageSize)"
+        }
+
         guard let url = URL(string: urlString) else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
@@ -36,14 +45,14 @@ final class NewsService: NewsServiceProtocol {
             .eraseToAnyPublisher()
     }
 
-    func searchNews(query: String) -> AnyPublisher<[Article], Error> {
+    func searchNews(query: String, language: String) -> AnyPublisher<[Article], Error> {
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else {
             return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
         }
 
         let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? trimmed
-        guard let url = URL(string: "https://newsapi.org/v2/everything?q=\(encoded)&language=en&sortBy=publishedAt") else {
+        guard let url = URL(string: "https://newsapi.org/v2/everything?q=\(encoded)&language=\(language)&sortBy=publishedAt") else {
             return Fail(error: URLError(.badURL)).eraseToAnyPublisher()
         }
 
