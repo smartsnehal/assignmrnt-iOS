@@ -39,6 +39,7 @@ struct DetailView: View {
 
                     HStack {
                         Label(article.source, systemImage: "newspaper")
+                            .foregroundStyle(Color.brand)
                         Spacer()
                         Label(article.readingTime, systemImage: "clock")
                         Label(article.formattedDate, systemImage: "calendar")
@@ -82,6 +83,7 @@ struct DetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button {

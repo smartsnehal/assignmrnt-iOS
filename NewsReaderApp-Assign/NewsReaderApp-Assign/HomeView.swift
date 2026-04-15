@@ -49,9 +49,33 @@ struct HomeView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: vm.isLoading)
         .animation(.easeInOut(duration: 0.25), value: vm.articles.isEmpty)
-        .navigationTitle("Today's News")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                brandLogo
+            }
+        }
         .toolbarBackground(.visible, for: .navigationBar)
         .onAppear { vm.load() }
+    }
+
+    // MARK: - Brand logo in nav bar
+
+    private var brandLogo: some View {
+        HStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.brand)
+                    .frame(width: 26, height: 26)
+                Text("N")
+                    .font(.system(size: 15, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+            }
+            Text("GLOBAL")
+                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .foregroundStyle(.primary)
+                .kerning(1.5)
+        }
     }
 
     // MARK: - Feed
@@ -60,16 +84,32 @@ struct HomeView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Section {
+                    // Hero headline
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("What's new")
+                            .font(.system(size: 32, weight: .black))
+                            .foregroundStyle(.primary)
+                        Text("today?")
+                            .font(.system(size: 32, weight: .black))
+                            .foregroundStyle(Color.brand)
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+
                     if !vm.trendingArticles.isEmpty {
                         trendingCarousel
-                            .padding(.top, 12)
+                            .padding(.top, 4)
                     }
 
-                    Text("Latest")
-                        .font(.title3.bold())
-                        .padding(.horizontal)
-                        .padding(.top, 20)
-                        .padding(.bottom, 4)
+                    HStack {
+                        Text("Latest")
+                            .font(.title3.bold())
+                        Spacer()
+                    }
+                    .padding(.horizontal)
+                    .padding(.top, 20)
+                    .padding(.bottom, 4)
 
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(vm.articles) { article in
@@ -109,11 +149,11 @@ struct HomeView: View {
                     Button {
                         vm.selectCategory(category)
                     } label: {
-                        Label(category.displayName, systemImage: category.systemImage)
+                        Text(category.displayName)
                             .font(.subheadline.weight(vm.selectedCategory == category ? .semibold : .regular))
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(vm.selectedCategory == category ? Color.accentColor : Color(.systemGray6))
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(vm.selectedCategory == category ? Color.brand : Color(.systemGray6))
                             .foregroundStyle(vm.selectedCategory == category ? .white : .primary)
                             .clipShape(Capsule())
                     }
@@ -129,9 +169,9 @@ struct HomeView: View {
 
     private var trendingCarousel: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 4) {
                 Image(systemName: "flame.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color.brand)
                 Text("Trending")
                     .font(.title3.bold())
             }

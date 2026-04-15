@@ -9,7 +9,18 @@ import SwiftUI
 
 struct RootView: View {
 
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+
     var body: some View {
+        if hasSeenOnboarding {
+            mainTabs
+        } else {
+            OnboardingView()
+                .transition(.opacity)
+        }
+    }
+
+    private var mainTabs: some View {
         TabView {
             NavigationStack {
                 HomeView()
@@ -26,5 +37,6 @@ struct RootView: View {
             }
             .tabItem { Label("Bookmarks", systemImage: "bookmark") }
         }
+        .tint(Color.brand)
     }
 }

@@ -39,18 +39,25 @@ struct NewsCard: View {
                     .font(.headline)
                     .lineLimit(2)
                     .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true) // respects Dynamic Type
+                    .fixedSize(horizontal: false, vertical: true)
 
-                HStack {
+                HStack(alignment: .center, spacing: 4) {
+                    // Accent dot + source
+                    Circle()
+                        .fill(Color.brand)
+                        .frame(width: 6, height: 6)
                     Text(article.source)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Color.brand)
                         .lineLimit(1)
 
                     Spacer()
 
                     Text(article.readingTime)
                         .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Text("·")
                         .foregroundStyle(.secondary)
 
                     Text(article.formattedDate)
@@ -61,10 +68,9 @@ struct NewsCard: View {
             .padding(12)
         }
         .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        // separator overlay visible in dark mode where shadows vanish
+        .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 14)
                 .stroke(Color(.separator), lineWidth: 0.5)
         )
         .shadow(
