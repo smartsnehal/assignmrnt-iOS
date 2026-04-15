@@ -15,18 +15,22 @@ struct DetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                AsyncImage(url: URL(string: article.imageUrl ?? "")) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                } placeholder: {
-                    Rectangle()
-                        .fill(Color(.systemGray5))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 220)
-                        .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+                AsyncImage(url: URL(string: article.imageUrl ?? "")) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .transition(.opacity)
+                    case .failure:
+                        placeholder
+                    default:
+                        placeholder
+                            .overlay(ProgressView())
+                    }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
+                .animation(.easeInOut(duration: 0.25), value: article.imageUrl)
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(article.title)
@@ -57,6 +61,9 @@ struct DetailView: View {
                 }
             }
             .padding()
+            // cap width for readability on iPad
+            .frame(maxWidth: 700, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -67,6 +74,7 @@ struct DetailView: View {
                     Image(systemName: bookmarkStore.isBookmarked(article) ? "bookmark.fill" : "bookmark")
                 }
                 .accessibilityLabel(bookmarkStore.isBookmarked(article) ? "Remove bookmark" : "Add bookmark")
+                .symbolEffect(.bounce, value: bookmarkStore.isBookmarked(article))
 
                 if let url = article.articleURL {
                     ShareLink(item: url) {
@@ -75,5 +83,13 @@ struct DetailView: View {
                 }
             }
         }
+    }
+
+    private var placeholder: some View {
+        Rectangle()
+            .fill(Color(.systemGray5))
+            .frame(maxWidth: .infinity)
+            .frame(height: 220)
+            .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
     }
 }

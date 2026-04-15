@@ -10,31 +10,50 @@ import SwiftUI
 struct HomeView: View {
 
     @StateObject private var vm = HomeViewModel()
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    // 2-column grid on iPad, single column on iPhone
+    private var columns: [GridItem] {
+        let count = sizeClass == .regular ? 2 : 1
+        return Array(repeating: GridItem(.flexible(), spacing: 16), count: count)
+    }
 
     var body: some View {
-        Group {
+        ZStack {
             if vm.articles.isEmpty && vm.isLoading {
                 ProgressView("Loading…")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let error = vm.errorMessage, vm.articles.isEmpty {
+                    .transition(.opacity)
+            }
+
+            if let error = vm.errorMessage, vm.articles.isEmpty {
                 ContentUnavailableView(
                     "Failed to Load",
                     systemImage: "exclamationmark.triangle",
                     description: Text(error)
                 )
-            } else if vm.articles.isEmpty {
+                .transition(.opacity)
+            }
+
+            if !vm.isLoading && vm.errorMessage == nil && vm.articles.isEmpty {
                 ContentUnavailableView("No Articles", systemImage: "newspaper")
-            } else {
+                    .transition(.opacity)
+            }
+
+            if !vm.articles.isEmpty {
                 articleList
+                    .transition(.opacity)
             }
         }
+        .animation(.easeInOut(duration: 0.25), value: vm.isLoading)
+        .animation(.easeInOut(duration: 0.25), value: vm.articles.isEmpty)
         .navigationTitle("Today's News")
         .onAppear { vm.load() }
     }
 
     private var articleList: some View {
         ScrollView {
-            LazyVStack(spacing: 16) {
+            LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(vm.articles) { article in
                     NavigationLink(value: article) {
                         NewsCard(article: article)
@@ -46,6 +65,7 @@ struct HomeView: View {
                 if vm.isLoading {
                     ProgressView()
                         .padding(.vertical, 8)
+                        .gridCellColumns(sizeClass == .regular ? 2 : 1)
                 }
             }
             .padding()
