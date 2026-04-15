@@ -6,37 +6,52 @@
 //
 
 import SwiftUI
-import Foundation
-import Combine
 
 struct HomeView: View {
 
-    @StateObject var vm = HomeViewModel()
-    @EnvironmentObject var coordinator: AppCoordinator
+    @StateObject private var vm = HomeViewModel()
 
     var body: some View {
+        Group {
+            if vm.articles.isEmpty && vm.isLoading {
+                ProgressView("Loading…")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let error = vm.errorMessage, vm.articles.isEmpty {
+                ContentUnavailableView(
+                    "Failed to Load",
+                    systemImage: "exclamationmark.triangle",
+                    description: Text(error)
+                )
+            } else if vm.articles.isEmpty {
+                ContentUnavailableView("No Articles", systemImage: "newspaper")
+            } else {
+                articleList
+            }
+        }
+        .navigationTitle("Today's News")
+        .onAppear { vm.load() }
+    }
 
+    private var articleList: some View {
         ScrollView {
-            VStack(alignment: .leading) {
-
-                Text("WHAT’S NEW TODAY?")
-                    .font(.largeTitle.bold())
-
-                Button("Search") {
-                    coordinator.push(.search)
+            LazyVStack(spacing: 16) {
+                ForEach(vm.articles) { article in
+                    NavigationLink(value: article) {
+                        NewsCard(article: article)
+                    }
+                    .buttonStyle(.plain)
+                    .onAppear { vm.loadMoreIfNeeded(after: article) }
                 }
 
-                LazyVStack {
-                    ForEach(vm.articles) { article in
-                        NewsCard(article: article)
-                            .onTapGesture {
-                                coordinator.push(.detail(article))
-                            }
-                    }
+                if vm.isLoading {
+                    ProgressView()
+                        .padding(.vertical, 8)
                 }
             }
             .padding()
         }
-        .onAppear { vm.load() }
+        .navigationDestination(for: Article.self) { article in
+            DetailView(article: article)
+        }
     }
 }

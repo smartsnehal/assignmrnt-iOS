@@ -6,27 +6,25 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct RootView: View {
 
-    @EnvironmentObject var coordinator: AppCoordinator
-
     var body: some View {
-        NavigationStack(path: $coordinator.path) {
+        TabView {
+            NavigationStack {
+                HomeView()
+            }
+            .tabItem { Label("Home", systemImage: "newspaper") }
 
-            HomeView()
+            NavigationStack {
+                SearchView()
+            }
+            .tabItem { Label("Search", systemImage: "magnifyingglass") }
 
-                .navigationDestination(for: AppRoute.self) { route in
-                    switch route {
-                    case .detail(let article):
-                        DetailView(article: article)
-                    case .search:
-                        SearchView()
-                    case .bookmarks:
-                        BookmarksView()
-                    }
-                }
+            NavigationStack {
+                BookmarksView()
+            }
+            .tabItem { Label("Bookmarks", systemImage: "bookmark") }
         }
     }
 }

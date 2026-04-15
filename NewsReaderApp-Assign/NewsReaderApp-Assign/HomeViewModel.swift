@@ -6,26 +6,58 @@
 //
 
 import Foundation
-import SwiftData
 import Combine
 
 final class HomeViewModel: ObservableObject {
 
     @Published var articles: [Article] = []
+    @Published var isLoading = false
+    @Published var errorMessage: String?
 
     private let service: NewsServiceProtocol
     private var cancellables = Set<AnyCancellable>()
+    private var currentPage = 1
+    private var totalResults = 0
+    private let pageSize = 20
 
     init(service: NewsServiceProtocol = NewsService()) {
         self.service = service
     }
 
     func load() {
-        service.fetchNews(category: "general")
-            .replaceError(with: [])
-            .sink { [weak self] articles in
-                self?.articles = articles
-            }
+        guard !isLoading else { return }
+        currentPage = 1
+        totalResults = 0
+        articles = []
+        fetchPage()
+    }
+
+    func loadMoreIfNeeded(after article: Article) {
+        guard !isLoading,
+              articles.count < totalResults,
+              article.id == articles.last?.id else { return }
+        currentPage += 1
+        fetchPage()
+    }
+
+    private func fetchPage() {
+        isLoading = true
+        errorMessage = nil
+
+        service.fetchNews(category: "general", page: currentPage)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isLoading = false
+                    if case .failure(let error) = completion {
+                        self?.errorMessage = error.localizedDescription
+                    }
+                },
+                receiveValue: { [weak self] result in
+                    guard let self else { return }
+                    totalResults = result.total
+                    articles.append(contentsOf: result.articles)
+                }
+            )
             .store(in: &cancellables)
     }
 }

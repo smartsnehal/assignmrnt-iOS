@@ -7,6 +7,7 @@
 
 struct NewsResponse: Decodable {
     let status: String
+    let totalResults: Int
     let articles: [ArticleDTO]
 }
 
@@ -15,6 +16,7 @@ struct ArticleDTO: Decodable {
     let title: String
     let description: String?
     let urlToImage: String?
+    let url: String?
     let publishedAt: String
 }
 
@@ -28,6 +30,7 @@ extension ArticleDTO {
             title: title,
             description: description,
             imageUrl: urlToImage,
+            url: url,
             source: source.name,
             publishedAt: publishedAt,
             category: category

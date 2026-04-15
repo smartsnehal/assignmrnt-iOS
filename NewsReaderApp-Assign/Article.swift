@@ -8,11 +8,40 @@
 import Foundation
 
 struct Article: Identifiable, Codable, Hashable {
-    let id = UUID()
     let title: String
     let description: String?
     let imageUrl: String?
+    let url: String?
     let source: String
     let publishedAt: String
     let category: String
+
+    // stable id so ForEach doesn't re-render everything on each fetch
+    var id: String { "\(source)-\(title)-\(publishedAt)" }
+
+    var formattedDate: String {
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = iso.date(from: publishedAt) {
+            return Self.displayFormatter.string(from: date)
+        }
+        // fallback without fractional seconds
+        let fallback = ISO8601DateFormatter()
+        if let date = fallback.date(from: publishedAt) {
+            return Self.displayFormatter.string(from: date)
+        }
+        return publishedAt
+    }
+
+    var articleURL: URL? {
+        guard let url else { return nil }
+        return URL(string: url)
+    }
+
+    private static let displayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .medium
+        f.timeStyle = .none
+        return f
+    }()
 }
