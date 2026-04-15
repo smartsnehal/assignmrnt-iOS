@@ -14,14 +14,14 @@ final class HomeViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    private let service: NewsServiceProtocol
+    private let repository: NewsRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     private var currentPage = 1
     private var totalResults = 0
     private let pageSize = 20
 
-    init(service: NewsServiceProtocol = NewsService()) {
-        self.service = service
+    init(repository: NewsRepositoryProtocol = DefaultNewsRepository()) {
+        self.repository = repository
     }
 
     func load() {
@@ -44,7 +44,7 @@ final class HomeViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
-        service.fetchNews(category: "general", page: currentPage)
+        repository.fetchHeadlines(category: "general", page: currentPage)
             .sink(
                 receiveCompletion: { [weak self] completion in
                     self?.isLoading = false
