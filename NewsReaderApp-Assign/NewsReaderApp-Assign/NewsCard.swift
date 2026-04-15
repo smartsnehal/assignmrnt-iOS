@@ -49,6 +49,10 @@ struct NewsCard: View {
 
                     Spacer()
 
+                    Text(article.readingTime)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
                     Text(article.formattedDate)
                         .font(.caption)
                         .foregroundStyle(.secondary)

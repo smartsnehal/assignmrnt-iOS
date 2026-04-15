@@ -39,6 +39,7 @@ struct DetailView: View {
                     HStack {
                         Label(article.source, systemImage: "newspaper")
                         Spacer()
+                        Label(article.readingTime, systemImage: "clock")
                         Label(article.formattedDate, systemImage: "calendar")
                     }
                     .font(.caption)

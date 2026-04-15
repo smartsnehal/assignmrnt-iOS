@@ -26,11 +26,14 @@ struct HomeView: View {
             }
 
             if let error = vm.errorMessage, vm.articles.isEmpty {
-                ContentUnavailableView(
-                    "Failed to Load",
-                    systemImage: "exclamationmark.triangle",
-                    description: Text(error)
-                )
+                ContentUnavailableView {
+                    Label("Failed to Load", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button("Try Again") { vm.load() }
+                        .buttonStyle(.bordered)
+                }
                 .transition(.opacity)
             }
 
@@ -90,6 +93,7 @@ struct HomeView: View {
                 }
             }
         }
+        .refreshable { await vm.refresh() }
         .navigationDestination(for: Article.self) { article in
             DetailView(article: article)
         }

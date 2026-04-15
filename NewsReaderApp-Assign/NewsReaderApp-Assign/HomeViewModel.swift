@@ -49,6 +49,36 @@ final class HomeViewModel: ObservableObject {
         fetchPage()
     }
 
+    @MainActor
+    func refresh() async {
+        await withCheckedContinuation { continuation in
+            currentPage = 1
+            totalResults = 0
+            articles = []
+            trendingArticles = []
+            isLoading = true
+            errorMessage = nil
+
+            repository.fetchHeadlines(category: selectedCategory.rawValue, page: 1)
+                .sink(
+                    receiveCompletion: { [weak self] completion in
+                        self?.isLoading = false
+                        if case .failure(let error) = completion {
+                            self?.errorMessage = error.localizedDescription
+                        }
+                        continuation.resume()
+                    },
+                    receiveValue: { [weak self] result in
+                        guard let self else { return }
+                        totalResults = result.total
+                        trendingArticles = Array(result.articles.prefix(5))
+                        articles = result.articles
+                    }
+                )
+                .store(in: &cancellables)
+        }
+    }
+
     private func fetchPage() {
         isLoading = true
         errorMessage = nil
@@ -64,7 +94,6 @@ final class HomeViewModel: ObservableObject {
                 receiveValue: { [weak self] result in
                     guard let self else { return }
                     totalResults = result.total
-                    // first page top 5 = trending for this category
                     if currentPage == 1 {
                         trendingArticles = Array(result.articles.prefix(5))
                     }

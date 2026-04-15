@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import UIKit
 
 // Presentation layer — owns reactive state, delegates persistence to the repository
 final class BookmarkStore: ObservableObject {
@@ -27,6 +28,7 @@ final class BookmarkStore: ObservableObject {
             items.append(article)
         }
         repository.save(items)
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
     func isBookmarked(_ article: Article) -> Bool {
