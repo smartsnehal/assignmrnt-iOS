@@ -6,13 +6,6 @@
 	objectVersion = 77;
 	objects = {
 
-/* Begin PBXBuildFile section */
-		3622C5512F8F9F360015E1C4 /* Article.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3622C5502F8F9F2E0015E1C4 /* Article.swift */; };
-		3622C5532F8F9F540015E1C4 /* DTOs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3622C5522F8F9F4E0015E1C4 /* DTOs.swift */; };
-		3622C5552F8F9F760015E1C4 /* APIConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3622C5542F8F9F710015E1C4 /* APIConfig.swift */; };
-		3622C5572F8F9F8A0015E1C4 /* NewsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3622C5562F8F9F890015E1C4 /* NewsService.swift */; };
-/* End PBXBuildFile section */
-
 /* Begin PBXContainerItemProxy section */
 		3622C5342F8F9F140015E1C4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -34,10 +27,6 @@
 		3622C5242F8F9F120015E1C4 /* NewsReaderApp-Assign.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NewsReaderApp-Assign.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3622C5332F8F9F140015E1C4 /* NewsReaderApp-AssignTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NewsReaderApp-AssignTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		3622C53D2F8F9F140015E1C4 /* NewsReaderApp-AssignUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "NewsReaderApp-AssignUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		3622C5502F8F9F2E0015E1C4 /* Article.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Article.swift; sourceTree = "<group>"; };
-		3622C5522F8F9F4E0015E1C4 /* DTOs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DTOs.swift; sourceTree = "<group>"; };
-		3622C5542F8F9F710015E1C4 /* APIConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfig.swift; sourceTree = "<group>"; };
-		3622C5562F8F9F890015E1C4 /* NewsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -86,10 +75,6 @@
 		3622C51B2F8F9F120015E1C4 = {
 			isa = PBXGroup;
 			children = (
-				3622C5562F8F9F890015E1C4 /* NewsService.swift */,
-				3622C5542F8F9F710015E1C4 /* APIConfig.swift */,
-				3622C5522F8F9F4E0015E1C4 /* DTOs.swift */,
-				3622C5502F8F9F2E0015E1C4 /* Article.swift */,
 				3622C5262F8F9F120015E1C4 /* NewsReaderApp-Assign */,
 				3622C5362F8F9F140015E1C4 /* NewsReaderApp-AssignTests */,
 				3622C5402F8F9F140015E1C4 /* NewsReaderApp-AssignUITests */,
@@ -251,10 +236,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3622C5552F8F9F760015E1C4 /* APIConfig.swift in Sources */,
-				3622C5572F8F9F8A0015E1C4 /* NewsService.swift in Sources */,
-				3622C5532F8F9F540015E1C4 /* DTOs.swift in Sources */,
-				3622C5512F8F9F360015E1C4 /* Article.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

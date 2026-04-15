@@ -51,10 +51,16 @@ struct HomeView: View {
             if !vm.articles.isEmpty {
                 mainFeed
                     .transition(.opacity)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if vm.isOffline {
+                            offlineBanner
+                        }
+                    }
             }
         }
         .animation(.easeInOut(duration: 0.25), value: vm.isLoading)
         .animation(.easeInOut(duration: 0.25), value: vm.articles.isEmpty)
+        .animation(.easeInOut(duration: 0.3), value: vm.isOffline)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -80,6 +86,22 @@ struct HomeView: View {
                 .presentationDetents([.medium])
         }
         .onAppear { vm.load() }
+    }
+
+    // MARK: - Offline banner
+
+    private var offlineBanner: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "wifi.slash")
+            Text("You're offline — showing cached articles")
+                .font(.caption.weight(.medium))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Color.secondary)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 
     // MARK: - Brand logo in nav bar

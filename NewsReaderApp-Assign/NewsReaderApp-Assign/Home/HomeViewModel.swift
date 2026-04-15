@@ -8,6 +8,7 @@
 import Foundation
 import Combine
 import SwiftUI
+import SystemConfiguration
 
 final class HomeViewModel: ObservableObject {
 
@@ -16,6 +17,7 @@ final class HomeViewModel: ObservableObject {
     @Published var selectedCategory: NewsCategory = .general
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var isOffline = false
 
     @AppStorage("selectedLanguage") private var selectedLanguage = AppLanguage.english.rawValue
 
@@ -68,6 +70,7 @@ final class HomeViewModel: ObservableObject {
             isLoading = true
             errorMessage = nil
 
+            let networkAvailable = isNetworkAvailable()
             repository.fetchHeadlines(category: selectedCategory.rawValue, page: 1, language: selectedLanguage)
                 .sink(
                     receiveCompletion: { [weak self] completion in
@@ -82,6 +85,7 @@ final class HomeViewModel: ObservableObject {
                         totalResults = result.total
                         trendingArticles = Array(result.articles.prefix(5))
                         articles = result.articles
+                        isOffline = !networkAvailable
                     }
                 )
                 .store(in: &cancellables)
@@ -91,6 +95,9 @@ final class HomeViewModel: ObservableObject {
     private func fetchPage() {
         isLoading = true
         errorMessage = nil
+
+        // Probe network availability before the fetch so we can flag cached results
+        let networkAvailable = isNetworkAvailable()
 
         repository.fetchHeadlines(category: selectedCategory.rawValue, page: currentPage, language: selectedLanguage)
             .sink(
@@ -105,11 +112,23 @@ final class HomeViewModel: ObservableObject {
                     totalResults = result.total
                     if currentPage == 1 {
                         trendingArticles = Array(result.articles.prefix(5))
+                        isOffline = !networkAvailable
                     }
                     articles.append(contentsOf: result.articles)
                 }
             )
             .store(in: &cancellables)
+    }
+
+    // Simple reachability check — tries to reach a known host synchronously.
+    // Good enough for a flag; not a replacement for NWPathMonitor in a real app.
+    private func isNetworkAvailable() -> Bool {
+        var flags = SCNetworkReachabilityFlags()
+        guard let reachability = SCNetworkReachabilityCreateWithName(nil, "newsapi.org") else {
+            return false
+        }
+        SCNetworkReachabilityGetFlags(reachability, &flags)
+        return flags.contains(.reachable) && !flags.contains(.connectionRequired)
     }
 }
 
