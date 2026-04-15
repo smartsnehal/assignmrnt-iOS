@@ -21,6 +21,10 @@ struct RootView: View {
                     switch route {
                     case .detail(let article):
                         DetailView(article: article)
+                    case .search:
+                        SearchView()
+                    case .bookmarks:
+                        BookmarksView()
                     }
                 }
         }
