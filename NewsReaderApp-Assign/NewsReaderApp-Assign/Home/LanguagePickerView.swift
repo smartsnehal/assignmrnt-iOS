@@ -11,41 +11,48 @@ struct LanguagePickerView: View {
 
     @AppStorage("selectedLanguage") private var selectedLanguageCode = AppLanguage.english.rawValue
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var selectedLanguage: AppLanguage {
         AppLanguage(rawValue: selectedLanguageCode) ?? .english
     }
 
     var body: some View {
-        NavigationStack {
-            List(AppLanguage.allCases) { language in
-                Button {
-                    selectedLanguageCode = language.rawValue
-                    dismiss()
-                } label: {
-                    HStack(spacing: 14) {
-                        Text(language.flag)
-                            .font(.title2)
+        GeometryReader { proxy in
+            let maxWidth = sizeClass == .regular ? min(proxy.size.width - 32, 520) : proxy.size.width
 
-                        Text(language.displayName)
-                            .foregroundStyle(.primary)
+            NavigationStack {
+                List(AppLanguage.allCases) { language in
+                    Button {
+                        selectedLanguageCode = language.rawValue
+                        dismiss()
+                    } label: {
+                        HStack(spacing: 14) {
+                            Text(language.flag)
+                                .font(.title2)
 
-                        Spacer()
+                            Text(language.displayName)
+                                .foregroundStyle(.primary)
 
-                        if selectedLanguage == language {
-                            Image(systemName: "checkmark")
-                                .foregroundStyle(Color.brand)
-                                .fontWeight(.semibold)
+                            Spacer()
+
+                            if selectedLanguage == language {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Color.brand)
+                                    .fontWeight(.semibold)
+                            }
                         }
                     }
                 }
-            }
-            .listStyle(.insetGrouped)
-            .navigationTitle("Language")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
+                .frame(maxWidth: maxWidth)
+                .frame(maxWidth: .infinity)
+                .listStyle(.insetGrouped)
+                .navigationTitle("Language")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
         }

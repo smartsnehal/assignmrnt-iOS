@@ -18,8 +18,10 @@ struct HomeView: View {
         AppLanguage(rawValue: selectedLanguageCode) ?? .english
     }
 
-    private var columns: [GridItem] {
-        let count = sizeClass == .regular ? 2 : 1
+    private func columns(for availableWidth: CGFloat) -> [GridItem] {
+        let minCardWidth: CGFloat = sizeClass == .regular ? 280 : 240
+        let maxColumns = sizeClass == .regular ? 4 : 2
+        let count = max(1, min(maxColumns, Int((availableWidth + 16) / (minCardWidth + 16))))
         return Array(repeating: GridItem(.flexible(), spacing: 16), count: count)
     }
 
@@ -83,7 +85,8 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showLanguagePicker) {
             LanguagePickerView()
-                .presentationDetents([.medium])
+                .presentationDetents(sizeClass == .regular ? [.medium, .large] : [.medium])
+                .presentationDragIndicator(.visible)
         }
         .onAppear { vm.load() }
     }
@@ -126,58 +129,67 @@ struct HomeView: View {
     // MARK: - Feed
 
     private var mainFeed: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                Section {
-                    // Hero headline
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("What's new")
-                            .font(.system(size: 32, weight: .black))
-                            .foregroundStyle(.primary)
-                        Text("today?")
-                            .font(.system(size: 32, weight: .black))
-                            .foregroundStyle(Color.brand)
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 16)
-                    .padding(.bottom, 8)
+        GeometryReader { proxy in
+            let contentWidth = min(proxy.size.width, sizeClass == .regular ? 1200 : .infinity)
+            let horizontalInset = sizeClass == .regular ? 24.0 : 0.0
+            let gridColumns = columns(for: contentWidth - (horizontalInset * 2))
 
-                    if !vm.trendingArticles.isEmpty {
-                        trendingCarousel
-                            .padding(.top, 4)
-                    }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    Section {
+                        // Hero headline
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("What's new")
+                                .font(.system(size: 32, weight: .black))
+                                .foregroundStyle(.primary)
+                            Text("today?")
+                                .font(.system(size: 32, weight: .black))
+                                .foregroundStyle(Color.brand)
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 16)
+                        .padding(.bottom, 8)
 
-                    HStack {
-                        Text("Latest")
-                            .font(.title3.bold())
-                        Spacer()
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, 20)
-                    .padding(.bottom, 4)
+                        if !vm.trendingArticles.isEmpty {
+                            trendingCarousel
+                                .padding(.top, 4)
+                        }
 
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(vm.articles) { article in
-                            NavigationLink(value: article) {
-                                NewsCard(article: article)
+                        HStack {
+                            Text("Latest")
+                                .font(.title3.bold())
+                            Spacer()
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 20)
+                        .padding(.bottom, 4)
+
+                        LazyVGrid(columns: gridColumns, spacing: 16) {
+                            ForEach(vm.articles) { article in
+                                NavigationLink(value: article) {
+                                    NewsCard(article: article)
+                                }
+                                .buttonStyle(.plain)
+                                .onAppear { vm.loadMoreIfNeeded(after: article) }
                             }
-                            .buttonStyle(.plain)
-                            .onAppear { vm.loadMoreIfNeeded(after: article) }
-                        }
 
-                        if vm.isLoading {
-                            ProgressView()
-                                .padding(.vertical, 8)
-                                .gridCellColumns(sizeClass == .regular ? 2 : 1)
+                            if vm.isLoading {
+                                ProgressView()
+                                    .padding(.vertical, 8)
+                                    .gridCellColumns(gridColumns.count)
+                            }
                         }
+                        .padding()
+
+                    } header: {
+                        categoryFilterStrip
+                            .background(Color(.systemBackground))
                     }
-                    .padding()
-
-                } header: {
-                    categoryFilterStrip
-                        .background(Color(.systemBackground))
                 }
             }
+            .frame(maxWidth: contentWidth, alignment: .topLeading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, horizontalInset)
         }
         .refreshable { await vm.refresh() }
         .navigationDestination(for: Article.self) { article in

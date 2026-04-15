@@ -10,6 +10,7 @@ import SwiftUI
 struct SearchView: View {
 
     @StateObject private var vm = SearchViewModel()
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var isQueryEmpty: Bool {
         vm.query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -38,25 +39,32 @@ struct SearchView: View {
             }
 
             if !vm.results.isEmpty {
-                List(vm.results) { article in
-                    NavigationLink(value: article) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(article.title)
-                                .font(.headline)
-                                .lineLimit(2)
-                            HStack {
-                                Text(article.source)
-                                Spacer()
-                                Text(article.formattedDate)
+                GeometryReader { proxy in
+                    let maxListWidth = sizeClass == .regular ? min(proxy.size.width - 32, 900) : proxy.size.width
+
+                    List(vm.results) { article in
+                        NavigationLink(value: article) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(article.title)
+                                    .font(.headline)
+                                    .lineLimit(2)
+                                HStack {
+                                    Text(article.source)
+                                    Spacer()
+                                    Text(article.formattedDate)
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                             }
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .padding(.vertical, 4)
                         }
-                        .padding(.vertical, 4)
                     }
-                }
-                .navigationDestination(for: Article.self) { article in
-                    DetailView(article: article)
+                    .frame(maxWidth: maxListWidth)
+                    .frame(maxWidth: .infinity)
+                    .listStyle(.insetGrouped)
+                    .navigationDestination(for: Article.self) { article in
+                        DetailView(article: article)
+                    }
                 }
                 .transition(.opacity)
             }

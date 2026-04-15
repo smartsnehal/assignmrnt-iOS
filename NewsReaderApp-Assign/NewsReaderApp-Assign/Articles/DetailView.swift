@@ -11,11 +11,20 @@ struct DetailView: View {
 
     let article: Article
     @EnvironmentObject private var bookmarkStore: BookmarkStore
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showWebView = false
+
+    private var isRegularWidth: Bool {
+        sizeClass == .regular
+    }
+
+    private var contentMaxWidth: CGFloat {
+        isRegularWidth ? 900 : .infinity
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: isRegularWidth ? 22 : 16) {
                 AsyncImage(url: URL(string: article.imageUrl ?? "")) { phase in
                     switch phase {
                     case .success(let image):
@@ -35,14 +44,25 @@ struct DetailView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(article.title)
-                        .font(.title2.bold())
+                        .font(isRegularWidth ? .largeTitle.bold() : .title2.bold())
 
-                    HStack {
-                        Label(article.source, systemImage: "newspaper")
-                            .foregroundStyle(Color.brand)
-                        Spacer()
-                        Label(article.readingTime, systemImage: "clock")
-                        Label(article.formattedDate, systemImage: "calendar")
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            Label(article.source, systemImage: "newspaper")
+                                .foregroundStyle(Color.brand)
+                            Spacer()
+                            Label(article.readingTime, systemImage: "clock")
+                            Label(article.formattedDate, systemImage: "calendar")
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(article.source, systemImage: "newspaper")
+                                .foregroundStyle(Color.brand)
+                            HStack(spacing: 14) {
+                                Label(article.readingTime, systemImage: "clock")
+                                Label(article.formattedDate, systemImage: "calendar")
+                            }
+                        }
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -55,29 +75,68 @@ struct DetailView: View {
                 }
 
                 if let url = article.articleURL {
-                    Button {
-                        showWebView = true
-                    } label: {
-                        Label("Read Full Article", systemImage: "doc.text")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    Group {
+                        if isRegularWidth {
+                            HStack(spacing: 12) {
+                                Button {
+                                    showWebView = true
+                                } label: {
+                                    Label("Read Full Article", systemImage: "doc.text")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.large)
 
-                    Link(destination: url) {
-                        Label("Open in Safari", systemImage: "safari")
-                            .frame(maxWidth: .infinity)
+                                Link(destination: url) {
+                                    Label("Open in Safari", systemImage: "safari")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+                            }
+                        } else {
+                            Button {
+                                showWebView = true
+                            } label: {
+                                Label("Read Full Article", systemImage: "doc.text")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+
+                            Link(destination: url) {
+                                Label("Open in Safari", systemImage: "safari")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                        }
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
                 }
             }
-            .padding()
+            .padding(isRegularWidth ? 24 : 16)
             // cap width for readability on iPad
-            .frame(maxWidth: 700, alignment: .leading)
+            .frame(maxWidth: contentMaxWidth, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .sheet(isPresented: $showWebView) {
+        .sheet(
+            isPresented: Binding(
+                get: { showWebView && !isRegularWidth },
+                set: { showWebView = $0 }
+            )
+        ) {
+            if let url = article.articleURL {
+                ArticleWebSheet(url: url)
+                    .presentationDetents(isRegularWidth ? [.large] : [.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+        }
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { showWebView && isRegularWidth },
+                set: { showWebView = $0 }
+            )
+        ) {
             if let url = article.articleURL {
                 ArticleWebSheet(url: url)
             }

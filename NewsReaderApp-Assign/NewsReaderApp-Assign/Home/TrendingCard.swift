@@ -11,6 +11,15 @@ struct TrendingCard: View {
 
     let article: Article
     let rank: Int
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    private var cardWidth: CGFloat {
+        sizeClass == .regular ? 260 : 200
+    }
+
+    private var imageHeight: CGFloat {
+        sizeClass == .regular ? 140 : 110
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -25,7 +34,7 @@ struct TrendingCard: View {
                             .overlay(Image(systemName: "photo").foregroundStyle(.tertiary))
                     }
                 }
-                .frame(width: 200, height: 110)
+                .frame(width: cardWidth, height: imageHeight)
                 .clipped()
 
                 // rank badge
@@ -55,7 +64,7 @@ struct TrendingCard: View {
             }
             .padding(10)
         }
-        .frame(width: 200)
+        .frame(width: cardWidth)
         .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .overlay(
