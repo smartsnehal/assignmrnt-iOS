@@ -11,6 +11,12 @@ struct HomeView: View {
 
     @StateObject private var vm = HomeViewModel()
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @AppStorage("selectedLanguage") private var selectedLanguageCode = AppLanguage.english.rawValue
+    @State private var showLanguagePicker = false
+
+    private var currentLanguage: AppLanguage {
+        AppLanguage(rawValue: selectedLanguageCode) ?? .english
+    }
 
     private var columns: [GridItem] {
         let count = sizeClass == .regular ? 2 : 1
@@ -55,7 +61,24 @@ struct HomeView: View {
                 brandLogo
             }
         }
-        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(.orange, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    showLanguagePicker = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(currentLanguage.flag)
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.semibold))
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showLanguagePicker) {
+            LanguagePickerView()
+                .presentationDetents([.medium])
+        }
         .onAppear { vm.load() }
     }
 

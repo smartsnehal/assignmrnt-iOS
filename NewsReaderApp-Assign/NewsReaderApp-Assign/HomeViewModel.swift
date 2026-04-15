@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 final class HomeViewModel: ObservableObject {
 
@@ -16,6 +17,8 @@ final class HomeViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
+    @AppStorage("selectedLanguage") private var selectedLanguage = AppLanguage.english.rawValue
+
     private let repository: NewsRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
     private var currentPage = 1
@@ -24,6 +27,12 @@ final class HomeViewModel: ObservableObject {
 
     init(repository: NewsRepositoryProtocol = DefaultNewsRepository()) {
         self.repository = repository
+
+        // Reload whenever the user switches language from the picker
+        UserDefaults.standard.publisher(for: \.selectedLanguage)
+            .dropFirst()
+            .sink { [weak self] _ in self?.load() }
+            .store(in: &cancellables)
     }
 
     func load() {
@@ -59,7 +68,7 @@ final class HomeViewModel: ObservableObject {
             isLoading = true
             errorMessage = nil
 
-            repository.fetchHeadlines(category: selectedCategory.rawValue, page: 1)
+            repository.fetchHeadlines(category: selectedCategory.rawValue, page: 1, language: selectedLanguage)
                 .sink(
                     receiveCompletion: { [weak self] completion in
                         self?.isLoading = false
@@ -83,7 +92,7 @@ final class HomeViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
-        repository.fetchHeadlines(category: selectedCategory.rawValue, page: currentPage)
+        repository.fetchHeadlines(category: selectedCategory.rawValue, page: currentPage, language: selectedLanguage)
             .sink(
                 receiveCompletion: { [weak self] completion in
                     self?.isLoading = false
@@ -101,5 +110,13 @@ final class HomeViewModel: ObservableObject {
                 }
             )
             .store(in: &cancellables)
+    }
+}
+
+// KVO key for UserDefaults publisher
+extension UserDefaults {
+    @objc dynamic var selectedLanguage: String {
+        get { string(forKey: "selectedLanguage") ?? AppLanguage.english.rawValue }
+        set { set(newValue, forKey: "selectedLanguage") }
     }
 }

@@ -7,12 +7,15 @@
 
 import Foundation
 import Combine
+import SwiftUI
 
 final class SearchViewModel: ObservableObject {
 
     @Published var query = ""
     @Published var results: [Article] = []
     @Published var isLoading = false
+
+    @AppStorage("selectedLanguage") private var selectedLanguage = AppLanguage.english.rawValue
 
     private let repository: NewsRepositoryProtocol
     private var cancellables = Set<AnyCancellable>()
@@ -33,9 +36,11 @@ final class SearchViewModel: ObservableObject {
                 }
             })
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            .flatMap { [repository] query in
-                repository.search(query: query)
+            .flatMap { [weak self] query -> AnyPublisher<[Article], Never> in
+                guard let self else { return Just([]).eraseToAnyPublisher() }
+                return repository.search(query: query, language: selectedLanguage)
                     .replaceError(with: [])
+                    .eraseToAnyPublisher()
             }
             .sink { [weak self] articles in
                 self?.isLoading = false
