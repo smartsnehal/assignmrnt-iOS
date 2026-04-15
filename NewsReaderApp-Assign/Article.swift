@@ -38,6 +38,13 @@ struct Article: Identifiable, Codable, Hashable {
         return URL(string: url)
     }
 
+    // rough estimate — description is all we get from the free API (content is truncated to 200 chars)
+    var readingTime: String {
+        let words = (description ?? "").split(separator: " ").count
+        let minutes = max(1, Int(ceil(Double(words) / 200.0)))
+        return "\(minutes) min read"
+    }
+
     private static let displayFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateStyle = .medium
