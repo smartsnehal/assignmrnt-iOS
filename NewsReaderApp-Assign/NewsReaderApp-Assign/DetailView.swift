@@ -11,6 +11,7 @@ struct DetailView: View {
 
     let article: Article
     @EnvironmentObject private var bookmarkStore: BookmarkStore
+    @State private var showWebView = false
 
     var body: some View {
         ScrollView {
@@ -53,6 +54,15 @@ struct DetailView: View {
                 }
 
                 if let url = article.articleURL {
+                    Button {
+                        showWebView = true
+                    } label: {
+                        Label("Read Full Article", systemImage: "doc.text")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+
                     Link(destination: url) {
                         Label("Open in Safari", systemImage: "safari")
                             .frame(maxWidth: .infinity)
@@ -65,6 +75,11 @@ struct DetailView: View {
             // cap width for readability on iPad
             .frame(maxWidth: 700, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .sheet(isPresented: $showWebView) {
+            if let url = article.articleURL {
+                ArticleWebSheet(url: url)
+            }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

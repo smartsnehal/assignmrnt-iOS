@@ -50,6 +50,7 @@ struct HomeView: View {
         .animation(.easeInOut(duration: 0.25), value: vm.isLoading)
         .animation(.easeInOut(duration: 0.25), value: vm.articles.isEmpty)
         .navigationTitle("Today's News")
+        .toolbarBackground(.visible, for: .navigationBar)
         .onAppear { vm.load() }
     }
 
